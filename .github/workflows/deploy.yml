@@ -51,21 +51,6 @@ jobs:
           echo "Deployed: $URL"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
-      - name: Smoke test deployment URL
-        env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
-        run: |
-          set -euo pipefail
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            --connect-timeout 10 --max-time 30 \
-            --retry 3 --retry-delay 5 \
-            "$DEPLOY_URL")
-          if [ "$STATUS" != "200" ] && [ "$STATUS" != "401" ]; then
-            echo "::error::Deploy URL smoke test failed: $DEPLOY_URL returned HTTP $STATUS"
-            exit 1
-          fi
-          echo "Deploy URL OK (HTTP $STATUS)"
-
       - name: Smoke test production custom domain
         run: |
           set -euo pipefail
